@@ -26,79 +26,44 @@
         .header {
             text-align: center;
             color: white;
-            margin-bottom: 40px;
-            padding: 20px;
+            margin-bottom: 30px;
+            padding: 10px;
         }
 
         .header h1 {
-            font-size: 3rem;
-            margin-bottom: 15px;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
         }
 
         .header .subtitle {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             opacity: 0.9;
-            margin-bottom: 10px;
-        }
-
-        .intro-section {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            padding: 40px;
-            margin-bottom: 40px;
-        }
-
-        .intro-section h2 {
-            color: #667eea;
-            font-size: 1.8rem;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .intro-content {
-            color: #333;
-            line-height: 1.8;
-            font-size: 1.05rem;
-        }
-
-        .intro-content p {
-            margin-bottom: 15px;
-        }
-
-        .intro-content ul {
-            margin-left: 25px;
-            margin-bottom: 15px;
-        }
-
-        .intro-content li {
-            margin-bottom: 8px;
         }
 
         .tools-section {
-            margin-top: 40px;
+            margin-bottom: 40px;
         }
 
         .tools-section h2 {
             text-align: center;
             color: white;
-            font-size: 2rem;
-            margin-bottom: 30px;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .tools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
         }
 
         .tool-card {
             background: white;
             border-radius: 16px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            padding: 30px;
+            padding: 25px;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
             cursor: pointer;
             position: relative;
@@ -138,16 +103,16 @@
         .tool-header {
             display: flex;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .tool-icon {
-            font-size: 2.5rem;
-            margin-right: 15px;
+            font-size: 2rem;
+            margin-right: 12px;
         }
 
         .tool-title {
-            font-size: 1.4rem;
+            font-size: 1.25rem;
             color: #333;
             font-weight: 600;
         }
@@ -155,14 +120,15 @@
         .tool-description {
             color: #666;
             line-height: 1.6;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
         }
 
         .tool-status {
             display: inline-block;
-            padding: 6px 16px;
+            padding: 6px 14px;
             border-radius: 20px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 500;
         }
 
@@ -176,30 +142,38 @@
             color: #888;
         }
 
+        .intro-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .intro-section h2 {
+            color: #667eea;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .intro-content {
+            color: #555;
+            line-height: 1.7;
+            font-size: 1rem;
+            text-align: center;
+        }
+
         .footer {
             text-align: center;
             color: rgba(255, 255, 255, 0.8);
-            margin-top: 50px;
-            padding: 20px;
-            font-size: 0.95rem;
+            margin-top: 30px;
+            padding: 15px;
+            font-size: 0.9rem;
         }
 
         .footer p {
-            margin-bottom: 8px;
-        }
-
-        .math-notice {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            border-left: 4px solid #667eea;
-            padding: 20px;
-            margin-top: 20px;
-            border-radius: 0 8px 8px 0;
-        }
-
-        .math-notice p {
-            color: #555;
-            font-style: italic;
-            margin: 0;
+            margin-bottom: 5px;
         }
 
         @media (max-width: 768px) {
@@ -207,12 +181,12 @@
                 font-size: 2rem;
             }
 
-            .intro-section {
-                padding: 25px;
-            }
-
             .tools-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .intro-section {
+                padding: 20px;
             }
         }
     </style>
@@ -223,29 +197,6 @@
             <h1>🧮 数学工具箱</h1>
             <p class="subtitle">探索数学之美，用计算照亮求知之路</p>
         </header>
-
-        <section class="intro-section">
-            <h2>📚 关于我们</h2>
-            <div class="intro-content">
-                <p>欢迎来到<strong>数学工具箱</strong>——一个专注于高等数学可视化与数值计算的科普平台。我们相信，数学不仅是抽象的符号与公式，更是理解世界、解决问题的强大工具。</p>
-                
-                <p>在这里，你可以：</p>
-                <ul>
-                    <li><strong>计算定积分与反常积分</strong>——使用辛普森数值积分法，精确计算各种函数的积分值</li>
-                    <li><strong>求解旅行商问题</strong>——通过穷举法找到多个城市之间的最短路径</li>
-                    <li><strong>理解线性代数</strong>——计算矩阵的特征值与特征向量（即将上线）</li>
-                    <li><strong>探索多项式</strong>——求解多项式方程的根（即将上线）</li>
-                    <li><strong>模拟微分方程</strong>——使用数值方法求解微分方程（即将上线）</li>
-                    <li><strong>体验随机模拟</strong>——用蒙特卡洛方法计算不规则图形的面积（即将上线）</li>
-                </ul>
-
-                <p>我们的目标是让复杂的数学概念变得直观易懂，让每个人都能感受到数学的魅力。无论是学生、教师还是数学爱好者，都能在这里找到实用的工具和有趣的探索。</p>
-
-                <div class="math-notice">
-                    <p>💡 小贴士：数学是一门需要实践的学科。动手尝试、改变参数、观察结果，这是理解数学概念的最佳方式！</p>
-                </div>
-            </div>
-        </section>
 
         <section class="tools-section">
             <h2>🛠️ 工具箱</h2>
@@ -277,7 +228,6 @@
                         <span class="tool-icon">🔢</span>
                         <h3 class="tool-title">特征值与特征向量计算器</h3>
                     </div>
-                    <p class="tool-description">计算矩阵的特征值与特征向量，理解线性变换的本质。可视化展示矩阵如何在特征向量方向上进行拉伸或压缩。</p>
                     <span class="tool-status coming">🚧 即将上线</span>
                 </div>
 
@@ -286,7 +236,6 @@
                         <span class="tool-icon">📈</span>
                         <h3 class="tool-title">多项式求根</h3>
                     </div>
-                    <p class="tool-description">使用数值方法（牛顿法、二分法等）求解多项式方程的根。可视化函数图像与根的位置，理解代数方程的几何意义。</p>
                     <span class="tool-status coming">🚧 即将上线</span>
                 </div>
 
@@ -295,7 +244,6 @@
                         <span class="tool-icon">🌊</span>
                         <h3 class="tool-title">微分方程数值解</h3>
                     </div>
-                    <p class="tool-description">使用欧拉法、龙格-库塔法等数值方法求解常微分方程。动态模拟物理系统的演化过程，如弹簧振子、人口增长模型等。</p>
                     <span class="tool-status coming">🚧 即将上线</span>
                 </div>
 
@@ -304,15 +252,22 @@
                         <span class="tool-icon">🎲</span>
                         <h3 class="tool-title">蒙特卡洛面积计算</h3>
                     </div>
-                    <p class="tool-description">体验概率统计的威力！通过随机投点法计算不规则图形的面积、估算圆周率π。可视化展示大数定律的应用。</p>
                     <span class="tool-status coming">🚧 即将上线</span>
                 </div>
             </div>
         </section>
 
+        <section class="intro-section">
+            <h2>📚 关于我们</h2>
+            <div class="intro-content">
+                <p>欢迎来到<strong>数学工具箱</strong>——一个专注于高等数学可视化与数值计算的科普平台。我们相信，数学不仅是抽象的符号与公式，更是理解世界、解决问题的强大工具。</p>
+                <p style="margin-top: 10px;">我们的目标是让复杂的数学概念变得直观易懂，让每个人都能感受到数学的魅力。无论是学生、教师还是数学爱好者，都能在这里找到实用的工具和有趣的探索。</p>
+            </div>
+        </section>
+
         <footer class="footer">
             <p>🎓 数学工具箱 - 让数学变得可视化、可交互、可理解</p>
-            <p>© 2024 高等数学科普平台 | 用计算的力量，探索数学的无限可能</p>
+            <p>© 2026 高等数学科普平台 | 用计算的力量，探索数学的无限可能</p>
         </footer>
     </div>
 </body>
