@@ -337,35 +337,13 @@
                         <strong>其他函数</strong>
                         <span>sqrt(x), abs(x), sign(x), ceil(x), floor(x), round(x)</span>
                     </div>
-                </div>
-            </div>
-
-            <div class="function-category">
-                <h4>非初等特殊函数 ⭐ 新增</h4>
-                <div class="help-grid">
                     <div class="help-item">
-                        <strong>dirichlet(x) - 狄利克雷函数</strong>
-                        <span>当x为有理数时返回1，无理数时返回0。注意：由于浮点数精度限制，该函数在数值积分中结果为0。</span>
+                        <strong>特殊非初等函数 ⭐</strong>
+                        <span>riemann(x)黎曼函数, dirichlet(x)狄利克雷函数, thomae(x)托马函数, weierstrass(x)魏尔斯特拉斯函数</span>
                     </div>
                     <div class="help-item">
-                        <strong>riemann(x) - 黎曼函数</strong>
-                        <span>当x=p/q（既约分数）时返回1/q，无理数或整数时返回0。注意：数值积分结果近似为0。</span>
-                    </div>
-                    <div class="help-item">
-                        <strong>thomae(x) - 托马函数</strong>
-                        <span>与黎曼函数相同，又称"爆米花函数"。</span>
-                    </div>
-                    <div class="help-item">
-                        <strong>weierstrass(x) - 魏尔斯特拉斯函数</strong>
-                        <span>处处连续但处处不可导的函数：Σ a^n cos(b^n π x)，使用a=0.5, b=3近似。</span>
-                    </div>
-                    <div class="help-item">
-                        <strong>sign(x) - 符号函数</strong>
-                        <span>当x>0时返回1，x<0时返回-1，x=0时返回0。注意：在0处不连续。</span>
-                    </div>
-                    <div class="help-item">
-                        <strong>delta(x, epsilon) - 狄拉克δ函数</strong>
-                        <span>δ函数的近似实现（高斯型）：1/(ε√π) * e^(-x²/ε²)。epsilon可选，默认为0.01。</span>
+                        <strong>狄拉克δ函数</strong>
+                        <span>delta(x, epsilon) - δ函数的高斯近似，epsilon可选，默认为0.01</span>
                     </div>
                 </div>
             </div>
