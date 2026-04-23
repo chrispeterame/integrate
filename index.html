@@ -96,6 +96,10 @@
             opacity: 0.85;
         }
 
+        .tool-card.coming-soon::before {
+            background: linear-gradient(135deg, #999 0%, #777 100%);
+        }
+
         .tool-header {
             display: flex;
             align-items: center;
@@ -133,22 +137,9 @@
             color: white;
         }
 
-        .tool-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 15px;
-        }
-
-        .usage-count {
-            font-size: 0.85rem;
-            color: #666;
-            font-weight: 500;
-        }
-
-        .usage-count .count {
-            color: #667eea;
-            font-weight: 600;
+        .tool-status.coming {
+            background: #f0f0f0;
+            color: #888;
         }
 
         .intro-section {
@@ -210,87 +201,69 @@
         <section class="tools-section">
             <h2>🛠️ 工具箱</h2>
             <div class="tools-grid">
-                <a href="integral-calculator.html" class="tool-link" style="text-decoration: none; color: inherit;">
-                    <div class="tool-card" data-tool="integral">
+                <a href="integral-calculator.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
                         <div class="tool-header">
                             <span class="tool-icon">📊</span>
                             <h3 class="tool-title">积分计算器</h3>
                         </div>
                         <p class="tool-description">使用辛普森数值积分法计算定积分与反常积分，支持所有初等函数及复合函数，即使原函数不存在也能精确计算。</p>
-                        <div class="tool-footer">
-                            <span class="tool-status available">✓ 可用</span>
-                            <span class="usage-count">使用: <span class="count">0</span> 次</span>
-                        </div>
+                        <span class="tool-status available">✓ 可用</span>
                     </div>
                 </a>
 
-                <a href="lvxingshang/index.html" class="tool-link" style="text-decoration: none; color: inherit;">
-                    <div class="tool-card" data-tool="travel">
+                <a href="lvxingshang/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
                         <div class="tool-header">
                             <span class="tool-icon">🗺️</span>
                             <h3 class="tool-title">旅行商求解</h3>
                         </div>
                         <p class="tool-description">经典NP问题可视化演示。选择地图上的节点，使用穷举法计算多个城市之间的最短巡回路径，直观展示组合优化的魅力。</p>
-                        <div class="tool-footer">
-                            <span class="tool-status available">✓ 可用</span>
-                            <span class="usage-count">使用: <span class="count">0</span> 次</span>
-                        </div>
+                        <span class="tool-status available">✓ 可用</span>
                     </div>
                 </a>
 
-                <a href="eigenvalue%20new/eigenvalue/index.html" class="tool-link" style="text-decoration: none; color: inherit;">
-                    <div class="tool-card" data-tool="eigenvalue">
+                <a href="eigenvalue%20new/eigenvalue/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
                         <div class="tool-header">
                             <span class="tool-icon">🔢</span>
                             <h3 class="tool-title">特征值与特征向量计算器</h3>
                         </div>
-                        <p class="tool-description">支持2-5阶方阵的特征值与特征向量计算，使用解析方法（2-3阶）和QR数值算法（4-5阶），可处理复特征值和亏损矩阵。</p>
-                        <div class="tool-footer">
-                            <span class="tool-status available">✓ 可用</span>
-                            <span class="usage-count">使用: <span class="count">0</span> 次</span>
-                        </div>
+                        <p class="tool-description">计算方阵的特征值与特征向量，支持2-5阶方阵，使用解析方法和QR算法，直观展示矩阵的谱分解特性。</p>
+                        <span class="tool-status available">✓ 可用</span>
                     </div>
                 </a>
 
-                <a href="polynomial/polynomial/index.html" class="tool-link" style="text-decoration: none; color: inherit;">
-                    <div class="tool-card" data-tool="polynomial">
+                <a href="polynomial-calculator.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
                         <div class="tool-header">
                             <span class="tool-icon">📈</span>
                             <h3 class="tool-title">多项式求根</h3>
                         </div>
-                        <p class="tool-description">支持1-6次多项式求根，1-4次使用解析方法（卡尔达诺公式、费拉里方法），5-6次使用数值方法（牛顿-拉夫逊迭代结合多项式除法）。</p>
-                        <div class="tool-footer">
-                            <span class="tool-status available">✓ 可用</span>
-                            <span class="usage-count">使用: <span class="count">0</span> 次</span>
-                        </div>
+                        <p class="tool-description">支持1-6次多项式求根，1-4次使用解析方法（卡尔达诺公式、费拉里方法），5-6次使用数值方法，支持复数根和重根计算。</p>
+                        <span class="tool-status available">✓ 可用</span>
                     </div>
                 </a>
 
-                <a href="ode/index.html" class="tool-link" style="text-decoration: none; color: inherit;">
-                    <div class="tool-card" data-tool="ode">
+                <a href="ode/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
                         <div class="tool-header">
                             <span class="tool-icon">🌊</span>
                             <h3 class="tool-title">微分方程数值解</h3>
                         </div>
-                        <p class="tool-description">使用欧拉法和改进欧拉法求解一阶常微分方程 y' = f(x, y)，支持自定义初始条件、求解区间和步长，实时可视化解曲线。</p>
-                        <div class="tool-footer">
-                            <span class="tool-status available">✓ 可用</span>
-                            <span class="usage-count">使用: <span class="count">0</span> 次</span>
-                        </div>
+                        <p class="tool-description">使用欧拉法和改进欧拉法求解一阶常微分方程初值问题，实时可视化解曲线，直观展示数值方法的精度差异。</p>
+                        <span class="tool-status available">✓ 可用</span>
                     </div>
                 </a>
 
-                <a href="square/index.html" class="tool-link" style="text-decoration: none; color: inherit;">
-                    <div class="tool-card" data-tool="montecarlo">
+                <a href="square/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
                         <div class="tool-header">
                             <span class="tool-icon">🎲</span>
                             <h3 class="tool-title">蒙特卡洛面积计算</h3>
                         </div>
-                        <p class="tool-description">使用蒙特卡洛随机模拟方法计算几何图形面积（圆形、正方形、三角形、椭圆）和自定义函数图像与坐标轴围成的面积，可视化展示随机点分布。</p>
-                        <div class="tool-footer">
-                            <span class="tool-status available">✓ 可用</span>
-                            <span class="usage-count">使用: <span class="count">0</span> 次</span>
-                        </div>
+                        <p class="tool-description">使用随机模拟方法计算几何图形面积和函数积分，直观演示蒙特卡洛方法的随机性和收敛性，支持自定义函数输入。</p>
+                        <span class="tool-status available">✓ 可用</span>
                     </div>
                 </a>
             </div>
@@ -309,92 +282,5 @@
             <p>© 2026 高等数学科普平台 | 用计算的力量，探索数学的无限可能</p>
         </footer>
     </div>
-
-    <script>
-        const TOOLS = {
-            integral: '积分计算器',
-            travel: '旅行商求解',
-            eigenvalue: '特征值与特征向量计算器',
-            polynomial: '多项式求根',
-            ode: '微分方程数值解',
-            montecarlo: '蒙特卡洛面积计算'
-        };
-
-        function getUsageCounts() {
-            const data = localStorage.getItem('mathToolsUsage');
-            if (data) {
-                return JSON.parse(data);
-            }
-            return {
-                integral: 0,
-                travel: 0,
-                eigenvalue: 0,
-                polynomial: 0,
-                ode: 0,
-                montecarlo: 0
-            };
-        }
-
-        function saveUsageCounts(counts) {
-            localStorage.setItem('mathToolsUsage', JSON.stringify(counts));
-        }
-
-        function incrementUsage(toolId) {
-            const counts = getUsageCounts();
-            counts[toolId] = (counts[toolId] || 0) + 1;
-            saveUsageCounts(counts);
-            return counts[toolId];
-        }
-
-        function displayUsageCounts() {
-            const counts = getUsageCounts();
-            
-            document.querySelectorAll('.tool-card[data-tool]').forEach(card => {
-                const toolId = card.dataset.tool;
-                const count = counts[toolId] || 0;
-                const countElement = card.querySelector('.count');
-                if (countElement) {
-                    countElement.textContent = count;
-                }
-            });
-        }
-
-        function bindUsageTracking() {
-            document.querySelectorAll('a.tool-link').forEach(link => {
-                const card = link.querySelector('.tool-card[data-tool]');
-                if (card) {
-                    const toolId = card.dataset.tool;
-                    link.addEventListener('click', (e) => {
-                        const newCount = incrementUsage(toolId);
-                        const countElement = card.querySelector('.count');
-                        if (countElement) {
-                            countElement.textContent = newCount;
-                        }
-                        console.log(`工具 [${TOOLS[toolId]}] 使用次数: ${newCount}`);
-                    });
-                }
-            });
-
-            const otherLinks = document.querySelectorAll('a[href="integral-calculator.html"], a[href="lvxingshang/index.html"]');
-            otherLinks.forEach(link => {
-                let toolId;
-                if (link.getAttribute('href') === 'integral-calculator.html') {
-                    toolId = 'integral';
-                } else {
-                    toolId = 'travel';
-                }
-                
-                link.addEventListener('click', (e) => {
-                    const newCount = incrementUsage(toolId);
-                    console.log(`工具 [${TOOLS[toolId]}] 使用次数: ${newCount}`);
-                });
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            displayUsageCounts();
-            bindUsageTracking();
-        });
-    </script>
 </body>
 </html>
