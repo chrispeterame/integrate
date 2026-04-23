@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>数值积分计算器</title>
+    <title>数学工具箱 - 高等数学科普网站</title>
     <style>
         * {
             margin: 0;
@@ -19,7 +19,7 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1200px;
             margin: 0 auto;
         }
 
@@ -27,6 +27,7 @@
             text-align: center;
             color: white;
             margin-bottom: 30px;
+            padding: 10px;
         }
 
         .header h1 {
@@ -35,711 +36,251 @@
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
         }
 
-        .header p {
+        .header .subtitle {
             font-size: 1.1rem;
             opacity: 0.9;
         }
 
-        .card {
+        .tools-section {
+            margin-bottom: 40px;
+        }
+
+        .tools-section h2 {
+            text-align: center;
+            color: white;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .tool-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .tool-card.coming-soon {
+            cursor: not-allowed;
+            opacity: 0.85;
+        }
+
+        .tool-card.coming-soon::before {
+            background: linear-gradient(135deg, #999 0%, #777 100%);
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .tool-icon {
+            font-size: 2rem;
+            margin-right: 12px;
+        }
+
+        .tool-title {
+            font-size: 1.25rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .tool-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .tool-status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .tool-status.available {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .tool-status.coming {
+            background: #f0f0f0;
+            color: #888;
+        }
+
+        .intro-section {
             background: white;
             border-radius: 16px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
             padding: 30px;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
         }
 
-        .input-group {
-            margin-bottom: 20px;
-        }
-
-        .input-group label {
-            display: block;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-            font-size: 1rem;
-        }
-
-        .function-input {
-            width: 100%;
-            padding: 15px;
-            font-size: 1.1rem;
-            border: 2px solid #e1e5e9;
-            border-radius: 10px;
-            transition: border-color 0.3s, box-shadow 0.3s;
-            font-family: 'Courier New', monospace;
-        }
-
-        .function-input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
-        }
-
-        .limits-container {
-            display: flex;
-            gap: 20px;
-            align-items: flex-end;
-        }
-
-        .limit-group {
-            flex: 1;
-        }
-
-        .limit-input {
-            width: 100%;
-            padding: 12px;
-            font-size: 1rem;
-            border: 2px solid #e1e5e9;
-            border-radius: 10px;
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-
-        .limit-input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .result-section {
-            text-align: center;
-            padding: 20px;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            border-radius: 12px;
-            margin-top: 20px;
-        }
-
-        .result-label {
-            font-size: 1rem;
-            color: #555;
-            margin-bottom: 10px;
-        }
-
-        .result-value {
-            font-size: 2.5rem;
-            font-weight: bold;
+        .intro-section h2 {
             color: #667eea;
-            font-family: 'Courier New', monospace;
-        }
-
-        .error-message {
-            background: #fee2e2;
-            border: 1px solid #fecaca;
-            color: #dc2626;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 15px;
-            text-align: center;
-        }
-
-        .help-section {
-            margin-top: 20px;
-        }
-
-        .help-section h3 {
-            color: #333;
+            font-size: 1.4rem;
             margin-bottom: 15px;
-            font-size: 1.2rem;
+            text-align: center;
         }
 
-        .help-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-        }
-
-        .help-item {
-            background: #f8fafc;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-
-        .help-item strong {
-            color: #667eea;
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .help-item span {
+        .intro-content {
             color: #555;
+            line-height: 1.7;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 30px;
+            padding: 15px;
             font-size: 0.9rem;
         }
 
-        .method-info {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f0fdf4;
-            border-radius: 10px;
-            border-left: 4px solid #22c55e;
+        .footer p {
+            margin-bottom: 5px;
         }
 
-        .method-info h4 {
-            color: #166534;
-            margin-bottom: 8px;
-        }
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
 
-        .method-info p {
-            color: #15803d;
-            font-size: 0.95rem;
-            line-height: 1.5;
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .intro-section {
+                padding: 20px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>数值积分计算器</h1>
-            <p>使用辛普森数值积分法计算定积分，支持所有初等函数及复合函数</p>
-        </div>
+        <header class="header">
+            <h1>🧮 数学工具箱</h1>
+            <p class="subtitle">探索数学之美，用计算照亮求知之路</p>
+        </header>
 
-        <div class="card">
-            <div class="input-group">
-                <label for="function">被积函数 f(x)</label>
-                <input type="text" id="function" class="function-input" placeholder="例如: sin(x) + x^2, e^(-x^2), ln(1+x)">
-            </div>
+        <section class="tools-section">
+            <h2>🛠️ 工具箱</h2>
+            <div class="tools-grid">
+                <a href="integral-calculator.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <span class="tool-icon">📊</span>
+                            <h3 class="tool-title">积分计算器</h3>
+                        </div>
+                        <p class="tool-description">使用辛普森数值积分法计算定积分与反常积分，支持所有初等函数及复合函数，即使原函数不存在也能精确计算。</p>
+                        <span class="tool-status available">✓ 可用</span>
+                    </div>
+                </a>
 
-            <div class="limits-container">
-                <div class="limit-group input-group">
-                    <label for="lowerLimit">积分下限 a</label>
-                    <input type="text" id="lowerLimit" class="limit-input" placeholder="例如: 0, -pi, 1">
-                </div>
-                <div class="limit-group input-group">
-                    <label for="upperLimit">积分上限 b</label>
-                    <input type="text" id="upperLimit" class="limit-input" placeholder="例如: 1, pi, 2*pi">
-                </div>
-            </div>
+                <a href="lvxingshang/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <span class="tool-icon">🗺️</span>
+                            <h3 class="tool-title">旅行商求解</h3>
+                        </div>
+                        <p class="tool-description">经典NP问题可视化演示。选择地图上的节点，使用穷举法计算多个城市之间的最短巡回路径，直观展示组合优化的魅力。</p>
+                        <span class="tool-status available">✓ 可用</span>
+                    </div>
+                </a>
 
-            <div style="text-align: center; margin-top: 25px;">
-                <button class="btn" onclick="calculateIntegral()">计算积分</button>
-            </div>
+                <a href="eigenvalue%20new/eigenvalue/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <span class="tool-icon">🔢</span>
+                            <h3 class="tool-title">特征值与特征向量计算器</h3>
+                        </div>
+                        <p class="tool-description">计算方阵的特征值与特征向量，支持2-5阶方阵，使用解析方法和QR算法，直观展示矩阵的谱分解特性。</p>
+                        <span class="tool-status available">✓ 可用</span>
+                    </div>
+                </a>
 
-            <div id="resultContainer" style="display: none;">
-                <div class="result-section">
-                    <div class="result-label">积分结果</div>
-                    <div class="result-value" id="resultValue"></div>
-                </div>
-            </div>
+                <a href="polynomial-calculator.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <span class="tool-icon">📈</span>
+                            <h3 class="tool-title">多项式求根</h3>
+                        </div>
+                        <p class="tool-description">支持1-6次多项式求根，1-4次使用解析方法（卡尔达诺公式、费拉里方法），5-6次使用数值方法，支持复数根和重根计算。</p>
+                        <span class="tool-status available">✓ 可用</span>
+                    </div>
+                </a>
 
-            <div id="errorContainer" style="display: none;">
-                <div class="error-message" id="errorMessage"></div>
-            </div>
+                <a href="ode/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <span class="tool-icon">🌊</span>
+                            <h3 class="tool-title">微分方程数值解</h3>
+                        </div>
+                        <p class="tool-description">使用欧拉法和改进欧拉法求解一阶常微分方程初值问题，实时可视化解曲线，直观展示数值方法的精度差异。</p>
+                        <span class="tool-status available">✓ 可用</span>
+                    </div>
+                </a>
 
-            <div class="method-info">
-                <h4>💡 计算方法说明</h4>
-                <p>本工具使用<strong>辛普森数值积分法（Simpson's Rule）</strong>进行计算。该方法通过将积分区间划分为偶数个小区间，用二次多项式逼近被积函数，具有较高的计算精度。即使函数不存在初等原函数（如高斯函数 e^(-x²)），也能计算出精确的数值积分结果。</p>
+                <a href="square/index.html" style="text-decoration: none; color: inherit;">
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <span class="tool-icon">🎲</span>
+                            <h3 class="tool-title">蒙特卡洛面积计算</h3>
+                        </div>
+                        <p class="tool-description">使用随机模拟方法计算几何图形面积和函数积分，直观演示蒙特卡洛方法的随机性和收敛性，支持自定义函数输入。</p>
+                        <span class="tool-status available">✓ 可用</span>
+                    </div>
+                </a>
             </div>
-        </div>
+        </section>
 
-        <div class="card help-section">
-            <h3>📖 函数语法参考</h3>
-            <div class="help-grid">
-                <div class="help-item">
-                    <strong>基本运算</strong>
-                    <span>加法: +, 减法: -, 乘法: *, 除法: /, 幂运算: ^ 或 **</span>
-                </div>
-                <div class="help-item">
-                    <strong>三角函数</strong>
-                    <span>sin(x), cos(x), tan(x), csc(x), sec(x), cot(x)</span>
-                </div>
-                <div class="help-item">
-                    <strong>反三角函数</strong>
-                    <span>asin(x), acos(x), atan(x), acsc(x), asec(x), acot(x)</span>
-                </div>
-                <div class="help-item">
-                    <strong>双曲函数</strong>
-                    <span>sinh(x), cosh(x), tanh(x), csch(x), sech(x), coth(x)</span>
-                </div>
-                <div class="help-item">
-                    <strong>指数与对数</strong>
-                    <span>exp(x) 或 e^x, ln(x) 或 log(x), log10(x)</span>
-                </div>
-                <div class="help-item">
-                    <strong>其他函数</strong>
-                    <span>sqrt(x), abs(x), sign(x), ceil(x), floor(x), round(x)</span>
-                </div>
-                <div class="help-item">
-                    <strong>常量</strong>
-                    <span>e (自然对数底), pi 或 π (圆周率)</span>
-                </div>
-                <div class="help-item">
-                    <strong>复合函数示例</strong>
-                    <span>sin(x^2), e^(sin(x)), ln(cos(x)+1), sqrt(1-x^2)</span>
-                </div>
+        <section class="intro-section">
+            <h2>📚 关于我们</h2>
+            <div class="intro-content">
+                <p>欢迎来到<strong>数学工具箱</strong>——一个专注于高等数学可视化与数值计算的科普平台。我们相信，数学不仅是抽象的符号与公式，更是理解世界、解决问题的强大工具。</p>
+                <p style="margin-top: 10px;">我们的目标是让复杂的数学概念变得直观易懂，让每个人都能感受到数学的魅力。无论是学生、教师还是数学爱好者，都能在这里找到实用的工具和有趣的探索。</p>
             </div>
-        </div>
+        </section>
+
+        <footer class="footer">
+            <p>🎓 数学工具箱 - 让数学变得可视化、可交互、可理解</p>
+            <p>© 2026 高等数学科普平台 | 用计算的力量，探索数学的无限可能</p>
+        </footer>
     </div>
-
-    <script>
-        class MathExpressionParser {
-            constructor() {
-                this.constants = {
-                    'e': Math.E,
-                    'pi': Math.PI,
-                    'π': Math.PI
-                };
-
-                this.functions = {
-                    'sin': Math.sin,
-                    'cos': Math.cos,
-                    'tan': Math.tan,
-                    'csc': (x) => 1 / Math.sin(x),
-                    'sec': (x) => 1 / Math.cos(x),
-                    'cot': (x) => 1 / Math.tan(x),
-                    'asin': Math.asin,
-                    'acos': Math.acos,
-                    'atan': Math.atan,
-                    'acsc': (x) => Math.asin(1 / x),
-                    'asec': (x) => Math.acos(1 / x),
-                    'acot': (x) => Math.atan(1 / x),
-                    'sinh': Math.sinh,
-                    'cosh': Math.cosh,
-                    'tanh': Math.tanh,
-                    'csch': (x) => 1 / Math.sinh(x),
-                    'sech': (x) => 1 / Math.cosh(x),
-                    'coth': (x) => 1 / Math.tanh(x),
-                    'exp': Math.exp,
-                    'ln': Math.log,
-                    'log': Math.log,
-                    'log10': Math.log10,
-                    'sqrt': Math.sqrt,
-                    'abs': Math.abs,
-                    'sign': Math.sign,
-                    'ceil': Math.ceil,
-                    'floor': Math.floor,
-                    'round': Math.round
-                };
-
-                this.operators = {
-                    '+': (a, b) => a + b,
-                    '-': (a, b) => a - b,
-                    '*': (a, b) => a * b,
-                    '/': (a, b) => a / b,
-                    '^': (a, b) => Math.pow(a, b),
-                    '**': (a, b) => Math.pow(a, b)
-                };
-
-                this.operatorPrecedence = {
-                    '+': 1,
-                    '-': 1,
-                    '*': 2,
-                    '/': 2,
-                    '^': 3,
-                    '**': 3
-                };
-            }
-
-            tokenize(expression) {
-                const tokens = [];
-                let i = 0;
-                const n = expression.length;
-
-                while (i < n) {
-                    const char = expression[i];
-
-                    if (/\s/.test(char)) {
-                        i++;
-                        continue;
-                    }
-
-                    if (char === '-' || char === '+') {
-                        if (i === 0 || expression[i - 1] === '(' || 
-                            /[+\-*/^]/.test(expression[i - 1])) {
-                            tokens.push({ type: 'number', value: char === '-' ? -1 : 1 });
-                            tokens.push({ type: 'operator', value: '*' });
-                            i++;
-                            continue;
-                        }
-                    }
-
-                    if (/[0-9.]/.test(char)) {
-                        let numStr = '';
-                        while (i < n && /[0-9.]/.test(expression[i])) {
-                            numStr += expression[i];
-                            i++;
-                        }
-                        const num = parseFloat(numStr);
-                        if (isNaN(num)) {
-                            throw new Error(`无效的数字: ${numStr}`);
-                        }
-                        tokens.push({ type: 'number', value: num });
-                        continue;
-                    }
-
-                    if (/[a-zA-Z]/.test(char)) {
-                        let name = '';
-                        while (i < n && /[a-zA-Z]/.test(expression[i])) {
-                            name += expression[i];
-                            i++;
-                        }
-                        name = name.toLowerCase();
-                        
-                        if (name === 'x') {
-                            tokens.push({ type: 'variable', value: 'x' });
-                        } else if (this.constants[name] !== undefined) {
-                            tokens.push({ type: 'number', value: this.constants[name] });
-                        } else if (this.functions[name] !== undefined) {
-                            tokens.push({ type: 'function', value: name });
-                        } else {
-                            throw new Error(`未知的标识符: ${name}`);
-                        }
-                        continue;
-                    }
-
-                    if (char === 'π') {
-                        tokens.push({ type: 'number', value: Math.PI });
-                        i++;
-                        continue;
-                    }
-
-                    if (char === '(' || char === ')') {
-                        tokens.push({ type: 'parenthesis', value: char });
-                        i++;
-                        continue;
-                    }
-
-                    if (char === '*' && i + 1 < n && expression[i + 1] === '*') {
-                        tokens.push({ type: 'operator', value: '**' });
-                        i += 2;
-                        continue;
-                    }
-
-                    if (this.operators[char]) {
-                        tokens.push({ type: 'operator', value: char });
-                        i++;
-                        continue;
-                    }
-
-                    throw new Error(`无效的字符: ${char}`);
-                }
-
-                return tokens;
-            }
-
-            insertImplicitMultiplication(tokens) {
-                const result = [];
-                
-                for (let i = 0; i < tokens.length; i++) {
-                    const current = tokens[i];
-                    result.push(current);
-                    
-                    if (i < tokens.length - 1) {
-                        const next = tokens[i + 1];
-                        
-                        const currentIsOperand = 
-                            current.type === 'number' || 
-                            current.type === 'variable' || 
-                            (current.type === 'parenthesis' && current.value === ')');
-                        
-                        const nextIsOperand = 
-                            next.type === 'number' || 
-                            next.type === 'variable' || 
-                            next.type === 'function' || 
-                            (next.type === 'parenthesis' && next.value === '(');
-                        
-                        if (currentIsOperand && nextIsOperand) {
-                            result.push({ type: 'operator', value: '*' });
-                        }
-                    }
-                }
-                
-                return result;
-            }
-
-            shuntingYard(tokens) {
-                const output = [];
-                const operatorStack = [];
-
-                for (const token of tokens) {
-                    if (token.type === 'number' || token.type === 'variable') {
-                        output.push(token);
-                    } else if (token.type === 'function') {
-                        operatorStack.push(token);
-                    } else if (token.type === 'operator') {
-                        while (operatorStack.length > 0) {
-                            const top = operatorStack[operatorStack.length - 1];
-                            
-                            if (top.type === 'function') {
-                                output.push(operatorStack.pop());
-                            } else if (top.type === 'operator') {
-                                const currentPrec = this.operatorPrecedence[token.value];
-                                const topPrec = this.operatorPrecedence[top.value];
-                                
-                                if (topPrec > currentPrec || 
-                                    (topPrec === currentPrec && token.value !== '^' && token.value !== '**')) {
-                                    output.push(operatorStack.pop());
-                                } else {
-                                    break;
-                                }
-                            } else {
-                                break;
-                            }
-                        }
-                        operatorStack.push(token);
-                    } else if (token.value === '(') {
-                        operatorStack.push(token);
-                    } else if (token.value === ')') {
-                        while (operatorStack.length > 0 && 
-                               operatorStack[operatorStack.length - 1].value !== '(') {
-                            output.push(operatorStack.pop());
-                        }
-                        
-                        if (operatorStack.length === 0) {
-                            throw new Error('括号不匹配');
-                        }
-                        
-                        operatorStack.pop();
-                        
-                        if (operatorStack.length > 0 && 
-                            operatorStack[operatorStack.length - 1].type === 'function') {
-                            output.push(operatorStack.pop());
-                        }
-                    }
-                }
-
-                while (operatorStack.length > 0) {
-                    const token = operatorStack.pop();
-                    if (token.value === '(' || token.value === ')') {
-                        throw new Error('括号不匹配');
-                    }
-                    output.push(token);
-                }
-
-                return output;
-            }
-
-            evaluate(rpn, x = 0) {
-                const stack = [];
-
-                for (const token of rpn) {
-                    if (token.type === 'number') {
-                        stack.push(token.value);
-                    } else if (token.type === 'variable') {
-                        stack.push(x);
-                    } else if (token.type === 'function') {
-                        const arg = stack.pop();
-                        const func = this.functions[token.value];
-                        stack.push(func(arg));
-                    } else if (token.type === 'operator') {
-                        const b = stack.pop();
-                        const a = stack.pop();
-                        const op = this.operators[token.value];
-                        stack.push(op(a, b));
-                    }
-                }
-
-                return stack[0];
-            }
-
-            compile(expression) {
-                const tokens = this.tokenize(expression);
-                const tokensWithImplicitMult = this.insertImplicitMultiplication(tokens);
-                const rpn = this.shuntingYard(tokensWithImplicitMult);
-                
-                return (x) => {
-                    try {
-                        return this.evaluate(rpn, x);
-                    } catch (e) {
-                        return NaN;
-                    }
-                };
-            }
-        }
-
-        class NumericalIntegrator {
-            static simpsonsRule(f, a, b, n = 10000) {
-                if (n % 2 !== 0) {
-                    n++;
-                }
-                
-                const h = (b - a) / n;
-                let sum = f(a) + f(b);
-                
-                for (let i = 1; i < n; i++) {
-                    const x = a + i * h;
-                    if (i % 2 === 0) {
-                        sum += 2 * f(x);
-                    } else {
-                        sum += 4 * f(x);
-                    }
-                }
-                
-                return (h / 3) * sum;
-            }
-
-            static adaptiveSimpson(f, a, b, tol = 1e-8) {
-                const c = (a + b) / 2;
-                const h = b - a;
-                const fa = f(a);
-                const fb = f(b);
-                const fc = f(c);
-                
-                const S = (h / 6) * (fa + 4 * fc + fb);
-                const d = (a + c) / 2;
-                const e = (c + b) / 2;
-                const fd = f(d);
-                const fe = f(e);
-                
-                const Sleft = (h / 12) * (fa + 4 * fd + fc);
-                const Sright = (h / 12) * (fc + 4 * fe + fb);
-                const S2 = Sleft + Sright;
-                
-                if (Math.abs(S2 - S) <= 15 * tol) {
-                    return S2 + (S2 - S) / 15;
-                }
-                
-                return this.adaptiveSimpson(f, a, c, tol / 2) + 
-                       this.adaptiveSimpson(f, c, b, tol / 2);
-            }
-
-            static integrate(f, a, b) {
-                const n = 10000;
-                const h = (b - a) / n;
-                let sum = 0;
-                
-                const fa = f(a);
-                const fb = f(b);
-                
-                if (isNaN(fa) || !isFinite(fa)) {
-                    throw new Error(`函数在积分下限 x = ${a} 处无定义或发散`);
-                }
-                if (isNaN(fb) || !isFinite(fb)) {
-                    throw new Error(`函数在积分上限 x = ${b} 处无定义或发散`);
-                }
-                
-                sum = fa + fb;
-                
-                for (let i = 1; i < n; i++) {
-                    const x = a + i * h;
-                    const fx = f(x);
-                    
-                    if (isNaN(fx) || !isFinite(fx)) {
-                        continue;
-                    }
-                    
-                    if (i % 2 === 0) {
-                        sum += 2 * fx;
-                    } else {
-                        sum += 4 * fx;
-                    }
-                }
-                
-                return (h / 3) * sum;
-            }
-        }
-
-        const parser = new MathExpressionParser();
-
-        function parseLimit(limitStr) {
-            const func = parser.compile(limitStr);
-            return func(0);
-        }
-
-        function calculateIntegral() {
-            const functionInput = document.getElementById('function').value.trim();
-            const lowerLimitInput = document.getElementById('lowerLimit').value.trim();
-            const upperLimitInput = document.getElementById('upperLimit').value.trim();
-
-            const resultContainer = document.getElementById('resultContainer');
-            const errorContainer = document.getElementById('errorContainer');
-            const resultValue = document.getElementById('resultValue');
-            const errorMessage = document.getElementById('errorMessage');
-
-            resultContainer.style.display = 'none';
-            errorContainer.style.display = 'none';
-
-            if (!functionInput) {
-                errorMessage.textContent = '请输入被积函数';
-                errorContainer.style.display = 'block';
-                return;
-            }
-
-            if (!lowerLimitInput || !upperLimitInput) {
-                errorMessage.textContent = '请输入积分上下限';
-                errorContainer.style.display = 'block';
-                return;
-            }
-
-            try {
-                let a, b;
-                
-                try {
-                    a = parseLimit(lowerLimitInput);
-                } catch (e) {
-                    throw new Error(`积分下限格式错误: ${e.message}`);
-                }
-                
-                try {
-                    b = parseLimit(upperLimitInput);
-                } catch (e) {
-                    throw new Error(`积分上限格式错误: ${e.message}`);
-                }
-
-                if (isNaN(a) || !isFinite(a)) {
-                    throw new Error('积分下限不是有限数');
-                }
-                
-                if (isNaN(b) || !isFinite(b)) {
-                    throw new Error('积分上限不是有限数');
-                }
-
-                let f;
-                try {
-                    f = parser.compile(functionInput);
-                } catch (e) {
-                    throw new Error(`函数表达式错误: ${e.message}`);
-                }
-
-                const testX = (a + b) / 2;
-                const testValue = f(testX);
-                if (isNaN(testValue) || !isFinite(testValue)) {
-                    throw new Error(`函数在 x = ${testX.toFixed(2)} 处无定义或发散`);
-                }
-
-                const result = NumericalIntegrator.integrate(f, a, b);
-                
-                if (isNaN(result) || !isFinite(result)) {
-                    throw new Error('积分结果不是有限数，函数可能在积分区间内发散');
-                }
-
-                const roundedResult = result.toFixed(3);
-                
-                resultValue.textContent = roundedResult;
-                resultContainer.style.display = 'block';
-
-            } catch (e) {
-                errorMessage.textContent = e.message;
-                errorContainer.style.display = 'block';
-            }
-        }
-
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Enter') {
-                calculateIntegral();
-            }
-        });
-    </script>
 </body>
 </html>
