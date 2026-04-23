@@ -680,10 +680,17 @@
                     }
                     
                     roots.push(root);
-                    currentCoeffs = PolynomialSolver._polynomialDivision(currentCoeffs, root);
-                    currentCoeffs = PolynomialSolver._normalizeCoefficients(currentCoeffs.map(c => 
-                        typeof c === 'number' ? c : c.real
-                    ));
+                    
+                    const quotient = PolynomialSolver._polynomialDivision(currentCoeffs, root);
+                    
+                    currentCoeffs = quotient.map(c => {
+                        if (c.abs() < 1e-8) {
+                            return 0;
+                        }
+                        return c.real;
+                    });
+                    
+                    currentCoeffs = PolynomialSolver._normalizeCoefficients(currentCoeffs);
                 }
                 
                 return roots;
@@ -703,6 +710,10 @@
                     new Complex(0, 0),
                     new Complex(1, 0),
                     new Complex(-1, 0),
+                    new Complex(0.5, 0),
+                    new Complex(-0.5, 0),
+                    new Complex(2, 0),
+                    new Complex(-2, 0),
                     new Complex(0, 1),
                     new Complex(0, -1),
                     new Complex(1, 1),
@@ -712,17 +723,17 @@
                 ];
                 
                 for (const guess of initialGuesses) {
-                    const root = PolynomialSolver._newtonRaphson(coefficients, guess);
+                    const root = PolynomialSolver._modifiedNewtonRaphson(coefficients, guess);
                     if (root !== null) {
                         return root;
                     }
                 }
                 
-                for (let i = 0; i < 100; i++) {
-                    const angle = 2 * Math.PI * i / 100;
-                    const r = Math.floor(i / 20) + 1;
+                for (let i = 0; i < 200; i++) {
+                    const angle = 2 * Math.PI * i / 200;
+                    const r = Math.floor(i / 40) + 0.5;
                     const guess = Complex.fromPolar(r, angle);
-                    const root = PolynomialSolver._newtonRaphson(coefficients, guess);
+                    const root = PolynomialSolver._modifiedNewtonRaphson(coefficients, guess);
                     if (root !== null) {
                         return root;
                     }
@@ -731,7 +742,7 @@
                 return null;
             }
             
-            static _newtonRaphson(coefficients, initialGuess, maxIterations = 1000, tolerance = 1e-10) {
+            static _modifiedNewtonRaphson(coefficients, initialGuess, maxIterations = 2000, tolerance = 1e-8) {
                 let x = initialGuess;
                 let bestX = x;
                 let bestF = PolynomialSolver._evaluatePolynomial(coefficients, x).abs();
@@ -739,6 +750,7 @@
                 for (let i = 0; i < maxIterations; i++) {
                     const fX = PolynomialSolver._evaluatePolynomial(coefficients, x);
                     const fPrimeX = PolynomialSolver._evaluateDerivative(coefficients, x);
+                    const fDoublePrimeX = PolynomialSolver._evaluateSecondDerivative(coefficients, x);
                     
                     const currentF = fX.abs();
                     if (currentF < bestF) {
@@ -746,21 +758,44 @@
                         bestX = x;
                     }
                     
-                    if (fPrimeX.abs() < 1e-12) {
-                        break;
+                    if (currentF < tolerance) {
+                        return x;
                     }
                     
-                    const delta = fX.divide(fPrimeX);
+                    if (fPrimeX.abs() < 1e-10) {
+                        if (fDoublePrimeX.abs() > 1e-10) {
+                            const delta = fX.multiply(fPrimeX).divide(
+                                fPrimeX.multiply(fPrimeX).subtract(fX.multiply(fDoublePrimeX))
+                            );
+                            const xNew = x.subtract(delta);
+                            
+                            if (xNew.subtract(x).abs() < tolerance * 10) {
+                                const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
+                                if (fFinal.abs() < tolerance * 100) {
+                                    return xNew;
+                                }
+                            }
+                            
+                            x = xNew;
+                            continue;
+                        } else {
+                            const perturbation = Complex.fromPolar(1e-4, Math.random() * 2 * Math.PI);
+                            x = x.add(perturbation);
+                            continue;
+                        }
+                    }
                     
-                    if (delta.abs() > 1e10) {
-                        break;
+                    let delta = fX.divide(fPrimeX);
+                    
+                    if (delta.abs() > 1e8) {
+                        delta = delta.divide(delta.abs()).multiply(1e8);
                     }
                     
                     const xNew = x.subtract(delta);
                     
                     if (xNew.subtract(x).abs() < tolerance) {
                         const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
-                        if (fFinal.abs() < tolerance * 10) {
+                        if (fFinal.abs() < tolerance * 100) {
                             return xNew;
                         }
                     }
@@ -769,7 +804,7 @@
                 }
                 
                 const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, bestX);
-                if (fFinal.abs() < tolerance * 100) {
+                if (fFinal.abs() < tolerance * 1000) {
                     return bestX;
                 }
                 
@@ -794,6 +829,21 @@
                 const degree = n - 1;
                 for (let i = 0; i < n - 1; i++) {
                     const coeff = coefficients[i] * (degree - i);
+                    result = result.multiply(x).add(coeff);
+                }
+                return result;
+            }
+            
+            static _evaluateSecondDerivative(coefficients, x) {
+                const n = coefficients.length;
+                if (n <= 2) {
+                    return new Complex(0, 0);
+                }
+                
+                let result = new Complex(0, 0);
+                const degree = n - 1;
+                for (let i = 0; i < n - 2; i++) {
+                    const coeff = coefficients[i] * (degree - i) * (degree - i - 1);
                     result = result.multiply(x).add(coeff);
                 }
                 return result;
