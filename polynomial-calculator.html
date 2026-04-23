@@ -475,11 +475,7 @@
             static solve(coefficients) {
                 coefficients = PolynomialSolver._normalizeCoefficients(coefficients);
                 
-                if (coefficients.length === 0) {
-                    return [];
-                }
-                
-                if (coefficients.length === 1) {
+                if (coefficients.length <= 1) {
                     return [];
                 }
                 
@@ -489,9 +485,228 @@
                     throw new Error("本求解器仅支持不高于6次的多项式");
                 }
                 
+                if (degree >= 5) {
+                    return PolynomialSolver._solveHybrid(coefficients);
+                }
+                
+                if (degree === 1) {
+                    return PolynomialSolver._solveLinear(coefficients);
+                } else if (degree === 2) {
+                    return PolynomialSolver._solveQuadratic(coefficients);
+                } else if (degree === 3) {
+                    return PolynomialSolver._solveCubic(coefficients);
+                } else {
+                    return PolynomialSolver._solveQuartic(coefficients);
+                }
+            }
+            
+            static _solveHybrid(coefficients) {
+                const roots = [];
+                let currentCoeffs = coefficients.slice();
+                
+                while (currentCoeffs.length > 1) {
+                    const degree = currentCoeffs.length - 1;
+                    
+                    if (degree <= 4) {
+                        const remainingRoots = PolynomialSolver._solveLowerDegree(currentCoeffs);
+                        return roots.concat(remainingRoots);
+                    }
+                    
+                    const root = PolynomialSolver._findSingleRootPrecise(currentCoeffs);
+                    if (root === null) {
+                        return roots;
+                    }
+                    
+                    const polishedRoot = PolynomialSolver._polishRoot(currentCoeffs, root);
+                    roots.push(polishedRoot);
+                    
+                    const quotient = PolynomialSolver._polynomialDivisionPrecise(currentCoeffs, polishedRoot);
+                    
+                    currentCoeffs = quotient.map(c => {
+                        if (c.abs() < 1e-12) {
+                            return 0;
+                        }
+                        if (Math.abs(c.imaginary) < 1e-10) {
+                            return c.real;
+                        }
+                        return c.real;
+                    });
+                    
+                    currentCoeffs = PolynomialSolver._normalizeCoefficients(currentCoeffs);
+                }
+                
+                return roots;
+            }
+            
+            static _findSingleRootPrecise(coefficients) {
+                const degree = coefficients.length - 1;
+                
                 if (degree === 0) {
+                    return null;
+                }
+                if (degree === 1) {
+                    return new Complex(-coefficients[1] / coefficients[0]);
+                }
+                
+                const initialGuesses = [
+                    new Complex(-1, 0),
+                    new Complex(1, 0),
+                    new Complex(0, 0),
+                    new Complex(-0.5, 0),
+                    new Complex(0.5, 0),
+                    new Complex(-2, 0),
+                    new Complex(2, 0),
+                    new Complex(-0.1, 0),
+                    new Complex(0.1, 0),
+                    new Complex(-0.9, 0),
+                    new Complex(-1.1, 0),
+                    new Complex(0, 1),
+                    new Complex(0, -1),
+                ];
+                
+                for (const guess of initialGuesses) {
+                    const fAtGuess = PolynomialSolver._evaluatePolynomial(coefficients, guess);
+                    if (fAtGuess.abs() < 1e-10) {
+                        return guess;
+                    }
+                }
+                
+                for (const guess of initialGuesses) {
+                    const root = PolynomialSolver._newtonRaphsonPrecise(coefficients, guess);
+                    if (root !== null) {
+                        return root;
+                    }
+                }
+                
+                for (let i = 0; i < 500; i++) {
+                    const angle = 2 * Math.PI * i / 500;
+                    const r = (i % 5) * 0.5 + 0.1;
+                    const guess = Complex.fromPolar(r, angle);
+                    const root = PolynomialSolver._newtonRaphsonPrecise(coefficients, guess);
+                    if (root !== null) {
+                        return root;
+                    }
+                }
+                
+                return null;
+            }
+            
+            static _newtonRaphsonPrecise(coefficients, initialGuess, maxIterations = 5000, tolerance = 1e-12) {
+                let x = initialGuess;
+                let bestX = x;
+                let bestF = PolynomialSolver._evaluatePolynomial(coefficients, x).abs();
+                
+                for (let i = 0; i < maxIterations; i++) {
+                    const fX = PolynomialSolver._evaluatePolynomial(coefficients, x);
+                    const fPrimeX = PolynomialSolver._evaluateDerivative(coefficients, x);
+                    
+                    const currentF = fX.abs();
+                    
+                    if (currentF < bestF) {
+                        bestF = currentF;
+                        bestX = x;
+                    }
+                    
+                    if (currentF < tolerance) {
+                        return x;
+                    }
+                    
+                    if (fPrimeX.abs() < 1e-15) {
+                        const fDoublePrimeX = PolynomialSolver._evaluateSecondDerivative(coefficients, x);
+                        if (fDoublePrimeX.abs() > 1e-15) {
+                            const delta = fX.multiply(fPrimeX).divide(
+                                fPrimeX.multiply(fPrimeX).subtract(fX.multiply(fDoublePrimeX))
+                            );
+                            if (delta.abs() > 1e10) {
+                                break;
+                            }
+                            const xNew = x.subtract(delta);
+                            
+                            if (xNew.subtract(x).abs() < tolerance * 100) {
+                                const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
+                                if (fFinal.abs() < tolerance * 1000) {
+                                    return xNew;
+                                }
+                            }
+                            
+                            x = xNew;
+                            continue;
+                        } else {
+                            break;
+                        }
+                    }
+                    
+                    let delta = fX.divide(fPrimeX);
+                    
+                    if (delta.abs() > 1e10) {
+                        delta = delta.divide(delta.abs()).multiply(1e10);
+                    }
+                    
+                    const xNew = x.subtract(delta);
+                    
+                    if (xNew.subtract(x).abs() < tolerance) {
+                        const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
+                        if (fFinal.abs() < tolerance * 1000) {
+                            return xNew;
+                        }
+                    }
+                    
+                    x = xNew;
+                }
+                
+                const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, bestX);
+                if (fFinal.abs() < 1e-8) {
+                    return bestX;
+                }
+                
+                return null;
+            }
+            
+            static _polishRoot(coefficients, root, iterations = 100) {
+                let x = root;
+                
+                for (let i = 0; i < iterations; i++) {
+                    const fX = PolynomialSolver._evaluatePolynomial(coefficients, x);
+                    const fPrimeX = PolynomialSolver._evaluateDerivative(coefficients, x);
+                    
+                    if (fX.abs() < 1e-14) {
+                        break;
+                    }
+                    
+                    if (fPrimeX.abs() < 1e-15) {
+                        break;
+                    }
+                    
+                    const delta = fX.divide(fPrimeX);
+                    if (delta.abs() > 1e8) {
+                        break;
+                    }
+                    
+                    x = x.subtract(delta);
+                }
+                
+                return x;
+            }
+            
+            static _polynomialDivisionPrecise(coefficients, root) {
+                const n = coefficients.length;
+                if (n <= 1) {
                     return [];
-                } else if (degree === 1) {
+                }
+                
+                const result = new Array(n - 1).fill(null).map(() => new Complex(0, 0));
+                result[0] = new Complex(coefficients[0]);
+                
+                for (let i = 1; i < n - 1; i++) {
+                    result[i] = new Complex(coefficients[i]).add(root.multiply(result[i - 1]));
+                }
+                
+                return result;
+            }
+            
+            static _solveLowerDegree(coefficients) {
+                const degree = coefficients.length - 1;
+                if (degree === 1) {
                     return PolynomialSolver._solveLinear(coefficients);
                 } else if (degree === 2) {
                     return PolynomialSolver._solveQuadratic(coefficients);
@@ -499,9 +714,8 @@
                     return PolynomialSolver._solveCubic(coefficients);
                 } else if (degree === 4) {
                     return PolynomialSolver._solveQuartic(coefficients);
-                } else {
-                    return PolynomialSolver._solveNumeric(coefficients);
                 }
+                return [];
             }
             
             static _normalizeCoefficients(coefficients) {
