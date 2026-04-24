@@ -142,6 +142,19 @@
             color: #888;
         }
 
+        .usage-count {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(245, 87, 108, 0.3);
+        }
+
         .intro-section {
             background: white;
             border-radius: 16px;
@@ -201,8 +214,9 @@
         <section class="tools-section">
             <h2>🛠️ 工具箱</h2>
             <div class="tools-grid">
-                <a href="integral-calculator.html" style="text-decoration: none; color: inherit;">
+                <a href="integral-calculator.html" class="tool-link" data-tool-id="integral-calculator" style="text-decoration: none; color: inherit;">
                     <div class="tool-card">
+                        <span class="usage-count" data-tool-id="integral-calculator">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">📊</span>
                             <h3 class="tool-title">积分计算器</h3>
@@ -212,8 +226,9 @@
                     </div>
                 </a>
 
-                <a href="lvxingshang/index.html" style="text-decoration: none; color: inherit;">
+                <a href="lvxingshang/index.html" class="tool-link" data-tool-id="lvxingshang" style="text-decoration: none; color: inherit;">
                     <div class="tool-card">
+                        <span class="usage-count" data-tool-id="lvxingshang">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">🗺️</span>
                             <h3 class="tool-title">旅行商求解</h3>
@@ -223,8 +238,9 @@
                     </div>
                 </a>
 
-                <a href="eigenvalue%20new/eigenvalue/index.html" style="text-decoration: none; color: inherit;">
+                <a href="eigenvalue%20new/eigenvalue/index.html" class="tool-link" data-tool-id="eigenvalue" style="text-decoration: none; color: inherit;">
                     <div class="tool-card">
+                        <span class="usage-count" data-tool-id="eigenvalue">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">🔢</span>
                             <h3 class="tool-title">特征值与特征向量计算器</h3>
@@ -234,8 +250,9 @@
                     </div>
                 </a>
 
-                <a href="polynomial-calculator.html" style="text-decoration: none; color: inherit;">
+                <a href="polynomial-calculator.html" class="tool-link" data-tool-id="polynomial" style="text-decoration: none; color: inherit;">
                     <div class="tool-card">
+                        <span class="usage-count" data-tool-id="polynomial">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">📈</span>
                             <h3 class="tool-title">多项式求根</h3>
@@ -245,8 +262,9 @@
                     </div>
                 </a>
 
-                <a href="ode/index.html" style="text-decoration: none; color: inherit;">
+                <a href="ode/index.html" class="tool-link" data-tool-id="ode" style="text-decoration: none; color: inherit;">
                     <div class="tool-card">
+                        <span class="usage-count" data-tool-id="ode">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">🌊</span>
                             <h3 class="tool-title">微分方程数值解</h3>
@@ -256,8 +274,9 @@
                     </div>
                 </a>
 
-                <a href="square/index.html" style="text-decoration: none; color: inherit;">
+                <a href="square/index.html" class="tool-link" data-tool-id="square" style="text-decoration: none; color: inherit;">
                     <div class="tool-card">
+                        <span class="usage-count" data-tool-id="square">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">🎲</span>
                             <h3 class="tool-title">蒙特卡洛面积计算</h3>
@@ -267,35 +286,38 @@
                     </div>
                 </a>
 
-                <a href="../cartoon/index.html" style="text-decoration: none; color: inherit;">
+                <a href="../cartoon/index.html" class="tool-link" data-tool-id="taylor" style="text-decoration: none; color: inherit;">
                     <div class="tool-card">
+                        <span class="usage-count" data-tool-id="taylor">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">📐</span>
                             <h3 class="tool-title">函数泰勒逼近可视化</h3>
                         </div>
-                        <p class="tool-description">探索泰勒级数如何逼近初等函数，支持 sin、cos、e^x、ln 等多种函数，可调整展开点和展开阶数，实时可视化逼近过程与误差分析。</p>
+                        <p class="tool-description">探索泰勒级数如何逼近初等函数。支持自定义函数输入、展开点和阶数调整，实时可视化原函数与泰勒多项式的逼近效果，包含动画演示功能。</p>
                         <span class="tool-status available">✓ 可用</span>
                     </div>
                 </a>
 
-                <a href="#" onclick="alert('游戏平台功能即将上线，敬请期待！'); return false;" style="text-decoration: none; color: inherit;">
+                <a href="#" class="tool-link" data-tool-id="games" style="text-decoration: none; color: inherit;">
                     <div class="tool-card coming-soon">
+                        <span class="usage-count" data-tool-id="games">已使用: 0次</span>
                         <div class="tool-header">
                             <span class="tool-icon">🎮</span>
                             <h3 class="tool-title">玩玩小游戏</h3>
                         </div>
-                        <p class="tool-description">数学趣味游戏平台，通过游戏方式学习数学知识，包含数学拼图、速度计算、逻辑推理等多种互动游戏，让学习变得更有趣。</p>
+                        <p class="tool-description">数学主题休闲游戏平台，包含数独、2048、计算挑战等多种益智小游戏，在娱乐中锻炼数学思维能力。</p>
                         <span class="tool-status coming">🚧 即将上线</span>
                     </div>
                 </a>
 
-                <a href="#" onclick="alert('数学知识库功能即将上线，敬请期待！'); return false;" style="text-decoration: none; color: inherit;">
+                <a href="#" class="tool-link" data-tool-id="formula" style="text-decoration: none; color: inherit;">
                     <div class="tool-card coming-soon">
+                        <span class="usage-count" data-tool-id="formula">已使用: 0次</span>
                         <div class="tool-header">
-                            <span class="tool-icon">📚</span>
-                            <h3 class="tool-title">数学知识库</h3>
+                            <span class="tool-icon">✏️</span>
+                            <h3 class="tool-title">数学公式编辑器</h3>
                         </div>
-                        <p class="tool-description">系统梳理高等数学核心概念，包含极限、导数、积分、级数、微分方程等知识点的详细讲解、公式推导和典型例题，助力数学学习。</p>
+                        <p class="tool-description">可视化LaTeX公式编辑器，支持实时预览、常用符号快捷插入、公式导出等功能，轻松创建专业的数学公式文档。</p>
                         <span class="tool-status coming">🚧 即将上线</span>
                     </div>
                 </a>
@@ -315,5 +337,58 @@
             <p>© 2026 高等数学科普平台 | 用计算的力量，探索数学的无限可能</p>
         </footer>
     </div>
+
+    <script>
+        const STORAGE_KEY = 'mathToolbox_usageCounts';
+        
+        function getUsageCounts() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? JSON.parse(stored) : {};
+        }
+        
+        function saveUsageCounts(counts) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(counts));
+        }
+        
+        function updateUsageDisplay() {
+            const counts = getUsageCounts();
+            const usageElements = document.querySelectorAll('.usage-count');
+            
+            usageElements.forEach(element => {
+                const toolId = element.getAttribute('data-tool-id');
+                const count = counts[toolId] || 0;
+                element.textContent = `已使用: ${count}次`;
+            });
+        }
+        
+        function incrementUsage(toolId) {
+            const counts = getUsageCounts();
+            counts[toolId] = (counts[toolId] || 0) + 1;
+            saveUsageCounts(counts);
+            updateUsageDisplay();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUsageDisplay();
+            
+            const toolLinks = document.querySelectorAll('.tool-link');
+            
+            toolLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const toolId = this.getAttribute('data-tool-id');
+                    const isComingSoon = this.querySelector('.tool-card.coming-soon') !== null;
+                    
+                    if (isComingSoon) {
+                        e.preventDefault();
+                        const toolTitle = this.querySelector('.tool-title').textContent;
+                        alert(`「${toolTitle}」功能即将上线，敬请期待！`);
+                        return;
+                    }
+                    
+                    incrementUsage(toolId);
+                });
+            });
+        });
+    </script>
 </body>
 </html>
