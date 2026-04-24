@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多项式求根工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .coefficients-input {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .coeff-item {
+            text-align: center;
+        }
+        
+        .coeff-item label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: normal;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e1e5e9;
+        }
+        
+        .result-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .polynomial-display {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            color: #333;
+            border-left: 4px solid #667eea;
+        }
+        
+        .roots-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .root-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .root-card .root-index {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .root-card .root-value {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .root-card .root-verification {
+            font-size: 12px;
+            color: #28a745;
+            margin-top: 5px;
+        }
+        
+        .root-card .root-verification.error {
+            color: #dc3545;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #fff3f3;
+            color: #dc3545;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid #dc3545;
+            margin-top: 20px;
+        }
+        
+        .examples {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .examples h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .example-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .example-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            color: #667eea;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .info-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f4ff 100%);
+            border-radius: 10px;
+        }
+        
+        .info-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .info-section p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-3px);
+        }
+    </style>
+</head>
+<body>
+    <div style="max-width: 800px; margin: 0 auto;">
+        <a href="index.html" class="back-link">← 返回主页</a>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🔢 多项式求根工具</h1>
+            <p>支持1-6次多项式求根，使用解析方法和数值方法结合（纯前端版本）</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="degree">选择多项式次数</label>
+                    <select id="degree" onchange="updateCoefficientInputs()">
+                        <option value="1">1次 (线性)</option>
+                        <option value="2">2次 (二次)</option>
+                        <option value="3">3次 (三次)</option>
+                        <option value="4">4次 (四次)</option>
+                        <option value="5">5次 (五次)</option>
+                        <option value="6">6次 (六次)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>输入系数（从最高次到常数项）</label>
+                    <div id="coefficients-container" class="coefficients-input">
+                    </div>
+                </div>
+                
+                <button class="btn" id="solve-btn" onclick="solvePolynomial()">
+                    🔍 求解多项式
+                </button>
+            </div>
+            
+            <div id="result-section" class="result-section" style="display: none;">
+            </div>
+            
+            <div class="examples">
+                <h4>📚 示例多项式</h4>
+                <div class="example-list">
+                    <button class="example-btn" onclick="loadExample('quadratic')">x² - 3x + 2</button>
+                    <button class="example-btn" onclick="loadExample('cubic')">x³ - 6x² + 11x - 6</button>
+                    <button class="example-btn" onclick="loadExample('quartic')">x⁴ - 10x³ + 35x² - 50x + 24</button>
+                    <button class="example-btn" onclick="loadExample('complex')">x² + 2x + 2</button>
+                    <button class="example-btn" onclick="loadExample('zeroRoots')">x⁴ - 4x²</button>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h4>✅ 纯前端运行</h4>
+                <p>
+                    <strong>本工具已完全移植到前端JavaScript！</strong><br><br>
+                    无需启动Python服务器，直接在浏览器中运行。所有计算都在本地完成，无需网络连接。<br><br>
+                    <strong>求解方法：</strong>1-4次多项式使用解析方法（卡尔达诺公式、费拉里方法），
+                    5-6次多项式使用数值方法（牛顿-拉夫逊迭代结合多项式除法）。<br><br>
+                    <strong>输入格式：</strong>系数从最高次到常数项依次输入。例如，多项式 2x³ + 3x² - 4x + 5 
+                    应输入系数：2, 3, -4, 5。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Complex {
+            constructor(real, imaginary = 0) {
+                this.real = real;
+                this.imaginary = imaginary;
+            }
+            
+            static fromPolar(r, theta) {
+                return new Complex(r * Math.cos(theta), r * Math.sin(theta));
+            }
+            
+            add(other) {
+                if (typeof other === 'number') {
+                    return new Complex(this.real + other, this.imaginary);
+                }
+                return new Complex(this.real + other.real, this.imaginary + other.imaginary);
+            }
+            
+            subtract(other) {
+                if (typeof other === 'number') {
+                    return new Complex(this.real - other, this.imaginary);
+                }
+                return new Complex(this.real - other.real, this.imaginary - other.imaginary);
+            }
+            
+            multiply(other) {
+                if (typeof other === 'number') {
+                    return new Complex(this.real * other, this.imaginary * other);
+                }
+                const real = this.real * other.real - this.imaginary * other.imaginary;
+                const imaginary = this.real * other.imaginary + this.imaginary * other.real;
+                return new Complex(real, imaginary);
+            }
+            
+            divide(other) {
+                if (typeof other === 'number') {
+                    return new Complex(this.real / other, this.imaginary / other);
+                }
+                const denominator = other.real * other.real + other.imaginary * other.imaginary;
+                if (Math.abs(denominator) < 1e-20) {
+                    return new Complex(0, 0);
+                }
+                const real = (this.real * other.real + this.imaginary * other.imaginary) / denominator;
+                const imaginary = (this.imaginary * other.real - this.real * other.imaginary) / denominator;
+                return new Complex(real, imaginary);
+            }
+            
+            abs() {
+                return Math.sqrt(this.real * this.real + this.imaginary * this.imaginary);
+            }
+            
+            arg() {
+                return Math.atan2(this.imaginary, this.real);
+            }
+            
+            conjugate() {
+                return new Complex(this.real, -this.imaginary);
+            }
+            
+            isZero() {
+                return this.abs() < 1e-10;
+            }
+            
+            equals(other) {
+                if (typeof other === 'number') {
+                    return Math.abs(this.real - other) < 1e-10 && Math.abs(this.imaginary) < 1e-10;
+                }
+                return this.subtract(other).abs() < 1e-10;
+            }
+            
+            sqrt() {
+                if (this.isZero()) {
+                    return new Complex(0, 0);
+                }
+                const r = this.abs();
+                const theta = this.arg();
+                return Complex.fromPolar(Math.sqrt(r), theta / 2);
+            }
+            
+            cbrt() {
+                if (this.isZero()) {
+                    return new Complex(0, 0);
+                }
+                const r = this.abs();
+                const theta = this.arg();
+                return Complex.fromPolar(Math.pow(r, 1/3), theta / 3);
+            }
+            
+            toString() {
+                if (Math.abs(this.imaginary) < 1e-6) {
+                    return this.real.toFixed(6);
+                }
+                if (Math.abs(this.real) < 1e-6) {
+                    if (Math.abs(this.imaginary - 1) < 1e-6) {
+                        return 'i';
+                    } else if (Math.abs(this.imaginary + 1) < 1e-6) {
+                        return '-i';
+                    } else {
+                        return `${this.imaginary >= 0 ? '' : ''}${this.imaginary.toFixed(6)}i`;
+                    }
+                }
+                const realStr = this.real.toFixed(6);
+                const imagAbs = Math.abs(this.imaginary).toFixed(6);
+                const imagSign = this.imaginary >= 0 ? '+' : '-';
+                
+                if (Math.abs(Math.abs(this.imaginary) - 1) < 1e-6) {
+                    return `${realStr} ${imagSign} i`;
+                }
+                
+                return `${realStr} ${imagSign} ${imagAbs}i`;
+            }
+        }
+
+        function toComplex(val) {
+            if (val instanceof Complex) {
+                return val;
+            }
+            return new Complex(val);
+        }
+
+        class PolynomialSolver {
+            static solve(coefficients) {
+                coefficients = PolynomialSolver._normalizeCoefficients(coefficients);
+                
+                if (coefficients.length <= 1) {
+                    return [];
+                }
+                
+                const degree = coefficients.length - 1;
+                
+                if (degree > 6) {
+                    throw new Error("本求解器仅支持不高于6次的多项式");
+                }
+                
+                if (degree >= 5) {
+                    return PolynomialSolver._solveHybrid(coefficients);
+                }
+                
+                if (degree === 1) {
+                    return PolynomialSolver._solveLinear(coefficients);
+                } else if (degree === 2) {
+                    return PolynomialSolver._solveQuadratic(coefficients);
+                } else if (degree === 3) {
+                    return PolynomialSolver._solveCubic(coefficients);
+                } else {
+                    return PolynomialSolver._solveQuartic(coefficients);
+                }
+            }
+            
+            static _solveHybrid(coefficients) {
+                const roots = [];
+                let currentCoeffs = coefficients.slice();
+                
+                while (currentCoeffs.length > 1) {
+                    const degree = currentCoeffs.length - 1;
+                    
+                    if (degree <= 4) {
+                        const remainingRoots = PolynomialSolver._solveLowerDegree(currentCoeffs);
+                        return roots.concat(remainingRoots);
+                    }
+                    
+                    const root = PolynomialSolver._findSingleRootPrecise(currentCoeffs);
+                    if (root === null) {
+                        return roots;
+                    }
+                    
+                    const polishedRoot = PolynomialSolver._polishRoot(currentCoeffs, root);
+                    roots.push(polishedRoot);
+                    
+                    const quotient = PolynomialSolver._polynomialDivisionPrecise(currentCoeffs, polishedRoot);
+                    
+                    currentCoeffs = quotient.map(c => {
+                        if (c.abs() < 1e-12) {
+                            return 0;
+                        }
+                        if (Math.abs(c.imaginary) < 1e-10) {
+                            return c.real;
+                        }
+                        return c.real;
+                    });
+                    
+                    currentCoeffs = PolynomialSolver._normalizeCoefficients(currentCoeffs);
+                }
+                
+                return roots;
+            }
+            
+            static _findSingleRootPrecise(coefficients) {
+                const degree = coefficients.length - 1;
+                
+                if (degree === 0) {
+                    return null;
+                }
+                if (degree === 1) {
+                    return new Complex(-coefficients[1] / coefficients[0]);
+                }
+                
+                const initialGuesses = [
+                    new Complex(-1, 0),
+                    new Complex(1, 0),
+                    new Complex(0, 0),
+                    new Complex(-0.5, 0),
+                    new Complex(0.5, 0),
+                    new Complex(-2, 0),
+                    new Complex(2, 0),
+                    new Complex(-0.1, 0),
+                    new Complex(0.1, 0),
+                    new Complex(-0.9, 0),
+                    new Complex(-1.1, 0),
+                    new Complex(0, 1),
+                    new Complex(0, -1),
+                ];
+                
+                for (const guess of initialGuesses) {
+                    const fAtGuess = PolynomialSolver._evaluatePolynomial(coefficients, guess);
+                    if (fAtGuess.abs() < 1e-10) {
+                        return guess;
+                    }
+                }
+                
+                for (const guess of initialGuesses) {
+                    const root = PolynomialSolver._newtonRaphsonPrecise(coefficients, guess);
+                    if (root !== null) {
+                        return root;
+                    }
+                }
+                
+                for (let i = 0; i < 500; i++) {
+                    const angle = 2 * Math.PI * i / 500;
+                    const r = (i % 5) * 0.5 + 0.1;
+                    const guess = Complex.fromPolar(r, angle);
+                    const root = PolynomialSolver._newtonRaphsonPrecise(coefficients, guess);
+                    if (root !== null) {
+                        return root;
+                    }
+                }
+                
+                return null;
+            }
+            
+            static _newtonRaphsonPrecise(coefficients, initialGuess, maxIterations = 5000, tolerance = 1e-12) {
+                let x = initialGuess;
+                let bestX = x;
+                let bestF = PolynomialSolver._evaluatePolynomial(coefficients, x).abs();
+                
+                for (let i = 0; i < maxIterations; i++) {
+                    const fX = PolynomialSolver._evaluatePolynomial(coefficients, x);
+                    const fPrimeX = PolynomialSolver._evaluateDerivative(coefficients, x);
+                    
+                    const currentF = fX.abs();
+                    
+                    if (currentF < bestF) {
+                        bestF = currentF;
+                        bestX = x;
+                    }
+                    
+                    if (currentF < tolerance) {
+                        return x;
+                    }
+                    
+                    if (fPrimeX.abs() < 1e-15) {
+                        const fDoublePrimeX = PolynomialSolver._evaluateSecondDerivative(coefficients, x);
+                        if (fDoublePrimeX.abs() > 1e-15) {
+                            const delta = fX.multiply(fPrimeX).divide(
+                                fPrimeX.multiply(fPrimeX).subtract(fX.multiply(fDoublePrimeX))
+                            );
+                            if (delta.abs() > 1e10) {
+                                break;
+                            }
+                            const xNew = x.subtract(delta);
+                            
+                            if (xNew.subtract(x).abs() < tolerance * 100) {
+                                const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
+                                if (fFinal.abs() < tolerance * 1000) {
+                                    return xNew;
+                                }
+                            }
+                            
+                            x = xNew;
+                            continue;
+                        } else {
+                            break;
+                        }
+                    }
+                    
+                    let delta = fX.divide(fPrimeX);
+                    
+                    if (delta.abs() > 1e10) {
+                        delta = delta.divide(delta.abs()).multiply(1e10);
+                    }
+                    
+                    const xNew = x.subtract(delta);
+                    
+                    if (xNew.subtract(x).abs() < tolerance) {
+                        const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
+                        if (fFinal.abs() < tolerance * 1000) {
+                            return xNew;
+                        }
+                    }
+                    
+                    x = xNew;
+                }
+                
+                const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, bestX);
+                if (fFinal.abs() < 1e-8) {
+                    return bestX;
+                }
+                
+                return null;
+            }
+            
+            static _polishRoot(coefficients, root, iterations = 100) {
+                let x = root;
+                
+                for (let i = 0; i < iterations; i++) {
+                    const fX = PolynomialSolver._evaluatePolynomial(coefficients, x);
+                    const fPrimeX = PolynomialSolver._evaluateDerivative(coefficients, x);
+                    
+                    if (fX.abs() < 1e-14) {
+                        break;
+                    }
+                    
+                    if (fPrimeX.abs() < 1e-15) {
+                        break;
+                    }
+                    
+                    const delta = fX.divide(fPrimeX);
+                    if (delta.abs() > 1e8) {
+                        break;
+                    }
+                    
+                    x = x.subtract(delta);
+                }
+                
+                return x;
+            }
+            
+            static _polynomialDivisionPrecise(coefficients, root) {
+                const n = coefficients.length;
+                if (n <= 1) {
+                    return [];
+                }
+                
+                const result = new Array(n - 1).fill(null).map(() => new Complex(0, 0));
+                result[0] = new Complex(coefficients[0]);
+                
+                for (let i = 1; i < n - 1; i++) {
+                    result[i] = new Complex(coefficients[i]).add(root.multiply(result[i - 1]));
+                }
+                
+                return result;
+            }
+            
+            static _solveLowerDegree(coefficients) {
+                const degree = coefficients.length - 1;
+                if (degree === 1) {
+                    return PolynomialSolver._solveLinear(coefficients);
+                } else if (degree === 2) {
+                    return PolynomialSolver._solveQuadratic(coefficients);
+                } else if (degree === 3) {
+                    return PolynomialSolver._solveCubic(coefficients);
+                } else if (degree === 4) {
+                    return PolynomialSolver._solveQuartic(coefficients);
+                }
+                return [];
+            }
+            
+            static _normalizeCoefficients(coefficients) {
+                while (coefficients.length > 0 && Math.abs(coefficients[0]) < 1e-10) {
+                    coefficients = coefficients.slice(1);
+                }
+                return coefficients;
+            }
+            
+            static _solveLinear(coefficients) {
+                const a = coefficients[0];
+                const b = coefficients[1];
+                if (Math.abs(a) < 1e-10) {
+                    return [];
+                }
+                return [new Complex(-b / a)];
+            }
+            
+            static _solveQuadratic(coefficients) {
+                const a = coefficients[0];
+                const b = coefficients[1];
+                const c = coefficients[2];
+                
+                if (Math.abs(a) < 1e-10) {
+                    return PolynomialSolver._solveLinear([b, c]);
+                }
+                
+                const discriminant = b * b - 4 * a * c;
+                
+                if (discriminant >= 0) {
+                    const sqrtDisc = Math.sqrt(discriminant);
+                    return [
+                        new Complex((-b + sqrtDisc) / (2 * a)),
+                        new Complex((-b - sqrtDisc) / (2 * a))
+                    ];
+                } else {
+                    const sqrtDisc = Math.sqrt(-discriminant);
+                    return [
+                        new Complex(-b / (2 * a), sqrtDisc / (2 * a)),
+                        new Complex(-b / (2 * a), -sqrtDisc / (2 * a))
+                    ];
+                }
+            }
+            
+            static _solveCubic(coefficients) {
+                const a = coefficients[0];
+                const b = coefficients[1];
+                const c = coefficients[2];
+                const d = coefficients[3];
+                
+                if (Math.abs(a) < 1e-10) {
+                    return PolynomialSolver._solveQuadratic([b, c, d]);
+                }
+                
+                const p = (3 * a * c - b * b) / (3 * a * a);
+                const q = (2 * b * b * b - 9 * a * b * c + 27 * a * a * d) / (27 * a * a * a);
+                
+                const discriminant = (q / 2) * (q / 2) + (p / 3) * (p / 3) * (p / 3);
+                
+                if (Math.abs(discriminant) < 1e-10) {
+                    if (Math.abs(p) < 1e-10) {
+                        const root = -b / (3 * a);
+                        return [new Complex(root), new Complex(root), new Complex(root)];
+                    } else {
+                        const root1 = (3 * q) / p - b / (3 * a);
+                        const root2 = -(3 * q) / (2 * p) - b / (3 * a);
+                        return [new Complex(root1), new Complex(root2), new Complex(root2)];
+                    }
+                } else if (discriminant > 0) {
+                    const sqrtDisc = Math.sqrt(discriminant);
+                    const uTerm = new Complex(-q / 2 + sqrtDisc);
+                    const vTerm = new Complex(-q / 2 - sqrtDisc);
+                    const u = uTerm.cbrt();
+                    const v = vTerm.cbrt();
+                    
+                    if (u.multiply(v).add(p / 3).abs() > 1e-10) {
+                        const temp = new Complex(-p / 3).divide(u);
+                        v.real = temp.real;
+                        v.imaginary = temp.imaginary;
+                    }
+                    
+                    const root1 = u.add(v).subtract(b / (3 * a));
+                    const sqrt3 = new Complex(0, Math.sqrt(3));
+                    const root2 = u.add(v).multiply(-0.5).subtract(b / (3 * a)).add(u.subtract(v).multiply(sqrt3).divide(new Complex(0, 2)));
+                    const root3 = u.add(v).multiply(-0.5).subtract(b / (3 * a)).subtract(u.subtract(v).multiply(sqrt3).divide(new Complex(0, 2)));
+                    
+                    return [root1, root2, root3];
+                } else {
+                    const r = Math.sqrt(Math.pow(-p / 3, 3));
+                    const theta = Math.acos(Math.max(-1, Math.min(1, -q / (2 * r))));
+                    
+                    const roots = [];
+                    for (let k = 0; k < 3; k++) {
+                        const angle = (theta + 2 * k * Math.PI) / 3;
+                        const realPart = 2 * Math.pow(r, 1/3) * Math.cos(angle) - b / (3 * a);
+                        roots.push(new Complex(realPart));
+                    }
+                    
+                    return roots;
+                }
+            }
+            
+            static _solveQuartic(coefficients) {
+                const a = coefficients[0];
+                const b = coefficients[1];
+                const c = coefficients[2];
+                const d = coefficients[3];
+                const e = coefficients[4];
+                
+                if (Math.abs(a) < 1e-10) {
+                    return PolynomialSolver._solveCubic([b, c, d, e]);
+                }
+                
+                const p = (8 * a * c - 3 * b * b) / (8 * a * a);
+                const q = (b * b * b - 4 * a * b * c + 8 * a * a * d) / (8 * a * a * a);
+                const r = (-3 * b * b * b * b + 16 * a * b * b * c - 64 * a * a * b * d + 256 * a * a * a * e) / (256 * a * a * a * a);
+                
+                if (Math.abs(q) < 1e-10) {
+                    const quadraticRoots = PolynomialSolver._solveQuadratic([1, p, r]);
+                    const roots = [];
+                    for (const root of quadraticRoots) {
+                        const sqrtRoot = root.sqrt();
+                        roots.push(sqrtRoot.subtract(b / (4 * a)));
+                        roots.push(sqrtRoot.multiply(-1).subtract(b / (4 * a)));
+                    }
+                    return roots;
+                }
+                
+                const resolventCubic = [1, -p, -4 * r, 4 * p * r - q * q];
+                const resolventRoots = PolynomialSolver._solveCubic(resolventCubic);
+                
+                let y = null;
+                for (const root of resolventRoots) {
+                    if (Math.abs(root.imaginary) < 1e-10 && Math.abs(root.real - p) > 1e-10) {
+                        y = root.real;
+                        break;
+                    }
+                }
+                
+                if (y === null) {
+                    for (const root of resolventRoots) {
+                        if (Math.abs(root.imaginary) < 1e-10) {
+                            y = root.real;
+                            break;
+                        }
+                    }
+                }
+                
+                if (y === null) {
+                    y = resolventRoots[0].real;
+                }
+                
+                const sqrtTerm = new Complex(y - p).sqrt();
+                let term1 = new Complex(0);
+                if (sqrtTerm.abs() > 1e-10) {
+                    term1 = new Complex(-2 * q).divide(sqrtTerm.multiply(2));
+                }
+                
+                const quad1Coeffs = [1, sqrtTerm, new Complex((y + term1.real) / 2, (y + term1.imaginary) / 2)];
+                const quad2Coeffs = [1, sqrtTerm.multiply(-1), new Complex((y - term1.real) / 2, (-term1.imaginary) / 2)];
+                
+                const roots1 = PolynomialSolver._solveQuadratic(quad1Coeffs);
+                const roots2 = PolynomialSolver._solveQuadratic(quad2Coeffs);
+                
+                return roots1.concat(roots2).map(r => r.subtract(b / (4 * a)));
+            }
+            
+            static _solveNumeric(coefficients) {
+                const roots = [];
+                let currentCoeffs = coefficients.slice();
+                
+                while (currentCoeffs.length > 1) {
+                    const root = PolynomialSolver._findSingleRoot(currentCoeffs);
+                    if (root === null) {
+                        break;
+                    }
+                    
+                    roots.push(root);
+                    
+                    const quotient = PolynomialSolver._polynomialDivision(currentCoeffs, root);
+                    
+                    currentCoeffs = quotient.map(c => {
+                        if (c.abs() < 1e-8) {
+                            return 0;
+                        }
+                        return c.real;
+                    });
+                    
+                    currentCoeffs = PolynomialSolver._normalizeCoefficients(currentCoeffs);
+                }
+                
+                return roots;
+            }
+            
+            static _findSingleRoot(coefficients) {
+                const degree = coefficients.length - 1;
+                
+                if (degree === 0) {
+                    return null;
+                }
+                if (degree === 1) {
+                    return new Complex(-coefficients[1] / coefficients[0]);
+                }
+                
+                const initialGuesses = [
+                    new Complex(0, 0),
+                    new Complex(1, 0),
+                    new Complex(-1, 0),
+                    new Complex(0.5, 0),
+                    new Complex(-0.5, 0),
+                    new Complex(2, 0),
+                    new Complex(-2, 0),
+                    new Complex(0, 1),
+                    new Complex(0, -1),
+                    new Complex(1, 1),
+                    new Complex(-1, -1),
+                    new Complex(10, 0),
+                    new Complex(-10, 0),
+                ];
+                
+                for (const guess of initialGuesses) {
+                    const root = PolynomialSolver._modifiedNewtonRaphson(coefficients, guess);
+                    if (root !== null) {
+                        return root;
+                    }
+                }
+                
+                for (let i = 0; i < 200; i++) {
+                    const angle = 2 * Math.PI * i / 200;
+                    const r = Math.floor(i / 40) + 0.5;
+                    const guess = Complex.fromPolar(r, angle);
+                    const root = PolynomialSolver._modifiedNewtonRaphson(coefficients, guess);
+                    if (root !== null) {
+                        return root;
+                    }
+                }
+                
+                return null;
+            }
+            
+            static _modifiedNewtonRaphson(coefficients, initialGuess, maxIterations = 2000, tolerance = 1e-8) {
+                let x = initialGuess;
+                let bestX = x;
+                let bestF = PolynomialSolver._evaluatePolynomial(coefficients, x).abs();
+                
+                for (let i = 0; i < maxIterations; i++) {
+                    const fX = PolynomialSolver._evaluatePolynomial(coefficients, x);
+                    const fPrimeX = PolynomialSolver._evaluateDerivative(coefficients, x);
+                    const fDoublePrimeX = PolynomialSolver._evaluateSecondDerivative(coefficients, x);
+                    
+                    const currentF = fX.abs();
+                    if (currentF < bestF) {
+                        bestF = currentF;
+                        bestX = x;
+                    }
+                    
+                    if (currentF < tolerance) {
+                        return x;
+                    }
+                    
+                    if (fPrimeX.abs() < 1e-10) {
+                        if (fDoublePrimeX.abs() > 1e-10) {
+                            const delta = fX.multiply(fPrimeX).divide(
+                                fPrimeX.multiply(fPrimeX).subtract(fX.multiply(fDoublePrimeX))
+                            );
+                            const xNew = x.subtract(delta);
+                            
+                            if (xNew.subtract(x).abs() < tolerance * 10) {
+                                const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
+                                if (fFinal.abs() < tolerance * 100) {
+                                    return xNew;
+                                }
+                            }
+                            
+                            x = xNew;
+                            continue;
+                        } else {
+                            const perturbation = Complex.fromPolar(1e-4, Math.random() * 2 * Math.PI);
+                            x = x.add(perturbation);
+                            continue;
+                        }
+                    }
+                    
+                    let delta = fX.divide(fPrimeX);
+                    
+                    if (delta.abs() > 1e8) {
+                        delta = delta.divide(delta.abs()).multiply(1e8);
+                    }
+                    
+                    const xNew = x.subtract(delta);
+                    
+                    if (xNew.subtract(x).abs() < tolerance) {
+                        const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, xNew);
+                        if (fFinal.abs() < tolerance * 100) {
+                            return xNew;
+                        }
+                    }
+                    
+                    x = xNew;
+                }
+                
+                const fFinal = PolynomialSolver._evaluatePolynomial(coefficients, bestX);
+                if (fFinal.abs() < tolerance * 1000) {
+                    return bestX;
+                }
+                
+                return null;
+            }
+            
+            static _evaluatePolynomial(coefficients, x) {
+                let result = new Complex(0, 0);
+                for (const coeff of coefficients) {
+                    result = result.multiply(x).add(coeff);
+                }
+                return result;
+            }
+            
+            static _evaluateDerivative(coefficients, x) {
+                const n = coefficients.length;
+                if (n <= 1) {
+                    return new Complex(0, 0);
+                }
+                
+                let result = new Complex(0, 0);
+                const degree = n - 1;
+                for (let i = 0; i < n - 1; i++) {
+                    const coeff = coefficients[i] * (degree - i);
+                    result = result.multiply(x).add(coeff);
+                }
+                return result;
+            }
+            
+            static _evaluateSecondDerivative(coefficients, x) {
+                const n = coefficients.length;
+                if (n <= 2) {
+                    return new Complex(0, 0);
+                }
+                
+                let result = new Complex(0, 0);
+                const degree = n - 1;
+                for (let i = 0; i < n - 2; i++) {
+                    const coeff = coefficients[i] * (degree - i) * (degree - i - 1);
+                    result = result.multiply(x).add(coeff);
+                }
+                return result;
+            }
+            
+            static _polynomialDivision(coefficients, root) {
+                const n = coefficients.length;
+                if (n <= 1) {
+                    return [];
+                }
+                
+                const result = new Array(n - 1).fill(null).map(() => new Complex(0, 0));
+                result[0] = new Complex(coefficients[0]);
+                
+                for (let i = 1; i < n - 1; i++) {
+                    result[i] = new Complex(coefficients[i]).add(root.multiply(result[i - 1]));
+                }
+                
+                return result;
+            }
+            
+            static polynomialToString(coefficients) {
+                if (!coefficients || coefficients.length === 0) {
+                    return "0";
+                }
+                
+                const terms = [];
+                const degree = coefficients.length - 1;
+                
+                for (let i = 0; i < coefficients.length; i++) {
+                    const coeff = coefficients[i];
+                    if (Math.abs(coeff) < 1e-10) {
+                        continue;
+                    }
+                    
+                    const currentDegree = degree - i;
+                    const absCoeff = Math.abs(coeff);
+                    
+                    let coeffStr;
+                    if (Math.abs(absCoeff - 1) < 1e-10 && currentDegree > 0) {
+                        coeffStr = "";
+                    } else {
+                        coeffStr = absCoeff.toFixed(4).replace(/\.?0+$/, '');
+                    }
+                    
+                    let term;
+                    if (currentDegree === 0) {
+                        term = coeffStr;
+                    } else if (currentDegree === 1) {
+                        term = coeffStr + "x";
+                    } else {
+                        term = coeffStr + "x^" + currentDegree;
+                    }
+                    
+                    if (coeff > 0) {
+                        terms.push("+ " + term);
+                    } else {
+                        terms.push("- " + term);
+                    }
+                }
+                
+                if (terms.length === 0) {
+                    return "0";
+                }
+                
+                let result = terms.join(" ");
+                if (result.startsWith("+ ")) {
+                    result = result.substring(2);
+                } else if (result.startsWith("- ")) {
+                    result = "-" + result.substring(2);
+                }
+                
+                return result;
+            }
+        }
+
+        const examples = {
+            quadratic: {
+                degree: 2,
+                coefficients: [1, -3, 2],
+                description: 'x² - 3x + 2 = 0 (根: 1, 2)'
+            },
+            cubic: {
+                degree: 3,
+                coefficients: [1, -6, 11, -6],
+                description: 'x³ - 6x² + 11x - 6 = 0 (根: 1, 2, 3)'
+            },
+            quartic: {
+                degree: 4,
+                coefficients: [1, -10, 35, -50, 24],
+                description: 'x⁴ - 10x³ + 35x² - 50x + 24 = 0 (根: 1, 2, 3, 4)'
+            },
+            complex: {
+                degree: 2,
+                coefficients: [1, 2, 2],
+                description: 'x² + 2x + 2 = 0 (复根: -1±i)'
+            },
+            zeroRoots: {
+                degree: 4,
+                coefficients: [1, 0, -4, 0, 0],
+                description: 'x⁴ - 4x² = 0 (根: 0, 0, 2, -2)'
+            }
+        };
+
+        function updateCoefficientInputs() {
+            const degree = parseInt(document.getElementById('degree').value);
+            const container = document.getElementById('coefficients-container');
+            container.innerHTML = '';
+            
+            for (let i = 0; i <= degree; i++) {
+                const currentDegree = degree - i;
+                let termName;
+                if (currentDegree === 0) {
+                    termName = '常数项';
+                } else if (currentDegree === 1) {
+                    termName = 'x项';
+                } else {
+                    termName = `x^${currentDegree}项`;
+                }
+                
+                const div = document.createElement('div');
+                div.className = 'coeff-item';
+                div.innerHTML = `
+                    <label>${termName}</label>
+                    <input type="number" id="coeff-${i}" step="any" value="${i === 0 ? '1' : '0'}" placeholder="系数">
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function loadExample(exampleName) {
+            const example = examples[exampleName];
+            document.getElementById('degree').value = example.degree;
+            updateCoefficientInputs();
+            
+            example.coefficients.forEach((coeff, index) => {
+                const input = document.getElementById(`coeff-${index}`);
+                if (input) {
+                    input.value = coeff;
+                }
+            });
+        }
+
+        function getCoefficients() {
+            const degree = parseInt(document.getElementById('degree').value);
+            const coefficients = [];
+            
+            for (let i = 0; i <= degree; i++) {
+                const input = document.getElementById(`coeff-${i}`);
+                const value = parseFloat(input.value);
+                if (isNaN(value)) {
+                    throw new Error(`请输入有效的系数：${input.previousElementSibling.textContent}`);
+                }
+                coefficients.push(value);
+            }
+            
+            return coefficients;
+        }
+
+        function solvePolynomial() {
+            const resultSection = document.getElementById('result-section');
+            const solveBtn = document.getElementById('solve-btn');
+            
+            try {
+                const coefficients = getCoefficients();
+                
+                solveBtn.disabled = true;
+                solveBtn.textContent = '⏳ 计算中...';
+                
+                resultSection.style.display = 'block';
+                resultSection.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>正在计算多项式的根...</p>
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    try {
+                        const roots = PolynomialSolver.solve(coefficients);
+                        const polynomialStr = PolynomialSolver.polynomialToString(coefficients);
+                        
+                        const formattedRoots = [];
+                        const verification = [];
+                        
+                        for (const root of roots) {
+                            formattedRoots.push({
+                                formatted: root.toString(),
+                                real: root.real,
+                                imag: root.imaginary
+                            });
+                            
+                            const valueAtRoot = PolynomialSolver._evaluatePolynomial(coefficients, root);
+                            verification.push(valueAtRoot.real + (Math.abs(valueAtRoot.imaginary) < 1e-10 ? 0 : valueAtRoot.imaginary + 'i'));
+                        }
+                        
+                        displayResults({
+                            polynomial: polynomialStr,
+                            roots: formattedRoots,
+                            verification: verification
+                        });
+                    } catch (error) {
+                        resultSection.innerHTML = `
+                            <div class="error-message">
+                                ${error.message}
+                            </div>
+                        `;
+                    } finally {
+                        solveBtn.disabled = false;
+                        solveBtn.textContent = '🔍 求解多项式';
+                    }
+                }, 100);
+                
+            } catch (error) {
+                resultSection.style.display = 'block';
+                resultSection.innerHTML = `
+                    <div class="error-message">
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function displayResults(data) {
+            const resultSection = document.getElementById('result-section');
+            
+            let html = `
+                <h3>📊 求解结果</h3>
+                <div class="polynomial-display">
+                    <strong>多项式：</strong>${data.polynomial}
+                </div>
+            `;
+            
+            if (data.roots && data.roots.length > 0) {
+                html += `
+                    <p style="margin-bottom: 15px; color: #28a745;">
+                        ✅ 找到 ${data.roots.length} 个根：
+                    </p>
+                    <div class="roots-container">
+                `;
+                
+                data.roots.forEach((root, index) => {
+                    const verification = data.verification ? data.verification[index] : null;
+                    let verificationClass = 'root-verification';
+                    let verificationText = '';
+                    
+                    if (verification !== null) {
+                        const verifValue = typeof verification === 'number' ? verification : parseFloat(verification);
+                        if (Math.abs(verifValue) < 1e-6) {
+                            verificationText = `✓ 验证通过 (f(x) ≈ ${verification})`;
+                        } else {
+                            verificationClass += ' error';
+                            verificationText = `⚠ 验证值: ${verification}`;
+                        }
+                    }
+                    
+                    html += `
+                        <div class="root-card">
+                            <div class="root-index">根 ${index + 1}</div>
+                            <div class="root-value">${root.formatted}</div>
+                            ${verificationText ? `<div class="${verificationClass}">${verificationText}</div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            } else {
+                html += `
+                    <p style="color: #dc3545;">
+                        ❌ 未找到根
+                    </p>
+                `;
+            }
+            
+            resultSection.innerHTML = html;
+        }
+
+        updateCoefficientInputs();
+    </script>
+</body>
+</html>
